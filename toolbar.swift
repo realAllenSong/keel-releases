@@ -1,6 +1,6 @@
 // A window with nothing but a toolbar: how the system draws it, with and without its own glass, light and dark.
 import SwiftUI
-let plain = CommandLine.arguments.contains("plain"), dark = CommandLine.arguments.contains("dark")
+let plain = UserDefaults.standard.bool(forKey: "plain"), dark = UserDefaults.standard.bool(forKey: "dark")
 let page = Color(nsColor: dark ? NSColor(red: 0.06, green: 0.07, blue: 0.09, alpha: 1) : NSColor(red: 0.95, green: 0.96, blue: 0.97, alpha: 1))
 extension ToolbarContent {
     @ToolbarContentBuilder func quiet() -> some ToolbarContent {
@@ -19,11 +19,11 @@ struct Bar: ToolbarContent {
     }
 }
 @main struct Sample: App {
-    init() { NSApplication.shared.setActivationPolicy(.regular); NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua); DispatchQueue.main.async { NSApp.activate(ignoringOtherApps: true) } }
     var body: some Scene {
         Window("Sample", id: "main") {
             ScrollView { VStack { ForEach(0..<40) { Text("Row \($0)").frame(maxWidth: .infinity) } } }.frame(width: 900, height: 420).background(page)
                 .toolbar { Bar() }.toolbarBackground(page, for: .windowToolbar)
+                .onAppear { NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua); NSApp.activate(ignoringOtherApps: true) }
         }.windowToolbarStyle(.unified(showsTitle: false))
     }
 }

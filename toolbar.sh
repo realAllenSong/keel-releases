@@ -6,5 +6,8 @@ if [ "$1" = build ]; then
   codesign -s - --force Sample.app; ditto -c -k --keepParent Sample.app Sample.zip
 else
   mkdir -p out; sw_vers; ditto -x -k Sample.zip .
-  for a in "glass light" "glass dark" "plain light" "plain dark"; do open -n Sample.app --args $a; sleep 6; screencapture -x "out/${a/ /-}.png"; pkill -x Sample; sleep 1; done
+  for look in glass plain; do for tone in light dark; do
+    open -n Sample.app --args -plain $([ $look = plain ] && echo YES || echo NO) -dark $([ $tone = dark ] && echo YES || echo NO)
+    sleep 7; screencapture -x "out/$look-$tone.png"; pgrep -x Sample || echo "not running"; pkill -x Sample || true; sleep 1
+  done; done; ls ~/Library/Logs/DiagnosticReports 2>/dev/null || true
 fi
