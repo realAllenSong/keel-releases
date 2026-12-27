@@ -2,13 +2,23 @@ name: Every macOS
 on: {push: {branches: [mac-os-check]}}
 permissions: {contents: read}
 jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash toolbar.sh build
+      - uses: actions/upload-artifact@v4
+        with: {name: sample, path: Sample.zip, retention-days: 5}
   toolbar:
+    needs: build
     strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: bash toolbar.sh 2>&1 | tee run.log
+      - uses: actions/download-artifact@v4
+        with: {name: sample}
+      - run: bash toolbar.sh look
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: out, retention-days: 5}
