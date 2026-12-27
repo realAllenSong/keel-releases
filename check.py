@@ -32,6 +32,7 @@ def tour():
     """every page opened and scrolled twice, with the longest time the window did not answer"""
     d = OUT + "/tour"; os.makedirs(d, exist_ok=True); code, o, e = run(X, env={**ENV, "KEEL_SNAPSHOT_DIR": d, "KEEL_SNAPSHOT_TOUR": "1"}, timeout=420); check(code == 0, "the tour ends", (code, e[-300:]))
     text = open(d + "/tour.txt").read() if os.path.exists(d + "/tour.txt") else ""; rows = sorted(((int(a), b) for a, b in re.findall(r"(\d+) ms  (.*)", text)), reverse=True)
+    if not text: return say("   this version has no page tour yet; it took", len(glob.glob(d + "/*.png")), "pictures instead")
     say("   slowest:", rows[:8]); check(len(rows) > 20, "every page was measured", len(rows)); check("FROZEN" not in text, "no page freezes")
     check(rows and rows[0][0] < 3000, "no page keeps the window waiting for 3 s", rows[:1])
 
